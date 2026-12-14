@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Enigma Society (TES) — Admin Check-In</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --card: #0f172a;
+      --inner: #111c33;
+      --border: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, #13203b 0%, var(--bg) 60%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .panel {
+      width: 100%;
+      max-width: 560px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--inner);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--cyan);
+    }
+    .nav-mini { display: flex; gap: 6px; }
+    .nav-mini a {
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--inner);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .nav-mini a.active { background: var(--cyan); color: #090d16; border-color: var(--cyan); }
+    h1 { margin: 8px 0 6px; font-size: 24px; }
+    p { margin: 0 0 16px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    input[type="text"], input[type="password"] {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--inner);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 15px;
+      outline: none;
+    }
+    input.upper { text-transform: uppercase; }
+    input:focus { border-color: var(--cyan); }
+    button, .file-btn {
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: none;
+      background: var(--cyan);
+      color: #090d16;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    button:hover, .file-btn:hover { opacity: 0.92; }
+    button.secondary, .file-btn.secondary {
+      background: var(--inner);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .scanner-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--inner);
+      border: 1px solid var(--cyan);
+    }
+    .scanner-box.active { display: block; }
+    .video-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #05080f;
+    }
+    video { width: 100%; display: block; max-height: 320px; object-fit: cover; }
+    .scan-frame {
+      position: absolute;
+      inset: 14%;
+      border: 2px solid rgba(56, 189, 248, 0.85);
+      border-radius: 14px;
+      box-shadow: 0 0 0 999px rgba(9, 13, 22, 0.35);
+      pointer-events: none;
+    }
+    .scan-err {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--amber);
+      display: none;
+    }
+    .samples {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .chip {
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--inner);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--cyan); }
+    .result {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--inner);
+      display: none;
+    }
+    .result.valid { display: block; border-color: rgba(52, 211, 153, 0.5); }
+    .result.duplicate {
+      display: block;
+      border-color: rgba(251, 191, 36, 0.85);
+      background: rgba(251, 191, 36, 0.08);
+    }
+    .result.invalid { display: block; border-color: rgba(248, 113, 113, 0.5); }
+    .status { font-weight: 800; font-size: 15px; letter-spacing: 0.03em; margin-bottom: 10px; }
+    .valid .status { color: var(--green); }
+    .duplicate .status { color: var(--amber); }
+    .invalid .status { color: var(--red); }
+    .warn-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 13px; }
+    .meta div span { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    .scan-actions {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .checkin-bar {
+      margin-top: 16px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--inner);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .small-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .lock-note {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--inner);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      display: none;
+    }
+    .footer-links {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <div class="top-nav">
+      <span class="pill">THE ENIGMA SOCIETY (TES) · ADMIN CHECK-IN</span>
+      <div class="nav-mini">
+        <a href="./generator.html">Create Passes</a>
+        <a class="active" href="./validator.html">Check-In</a>
+      </div>
+    </div>
+
+    <div id="lock-view">
+      <h1>Admin Access Required</h1>
+      <p>Only entry-desk admins can scan QR passes and record check-ins. Enter the Admin PIN created when generating these passes.</p>
+
+      <div id="pending-pass-note" class="lock-note"></div>
+
+      <form id="pin-form" class="row" style="margin-top:14px;">
+        <input id="pin-input" type="password" placeholder="Enter Admin PIN" autocomplete="off" required />
+        <button type="submit">Unlock</button>
+      </form>
+      <div id="pin-error" style="color:var(--red);font-size:12px;margin-top:10px;display:none;">Incorrect Admin PIN for this pass. Access denied.</div>
+    </div>
+
+    <div id="admin-view" style="display:none;">
+      <h1>Gate QR Scanner</h1>
+      <p>Open your camera to scan a student's QR pass, or enter a Ticket ID below. Duplicate scans trigger a warning automatically.</p>
+
+      <div class="row" style="margin-bottom:12px;">
+        <button type="button" id="open-camera-btn" style="flex:1;">Open Camera to Scan</button>
+        <label class="file-btn secondary" style="margin:0;">
+          Scan Image
+          <input id="qr-image-input" type="file" accept="image/*" style="display:none;" />
+        </label>
+      </div>
+
+      <div id="scanner-box" class="scanner-box">
+        <div class="video-wrap">
+          <video id="camera-video" playsinline muted></video>
+          <div class="scan-frame"></div>
+        </div>
+        <div class="row" style="justify-content:space-between;align-items:center;margin-top:10px;">
+          <span style="font-size:12px;color:var(--muted);">Point camera at attendee QR pass…</span>
+          <button type="button" id="close-camera-btn" class="secondary" style="padding:7px 12px;font-size:12px;">Close Camera</button>
+        </div>
+      </div>
+      <div id="scan-err" class="scan-err"></div>
+
+      <form id="verify-form" class="row" style="margin-top:12px;">
+        <input id="ticket-input" class="upper" type="text" placeholder="Or paste Ticket ID / QR URL" autocomplete="off" required />
+        <button type="submit" class="secondary">Check</button>
+      </form>
+
+      <div class="samples">
+        <span>Try:</span>
+        <button type="button" class="chip" id="sample-valid">Valid sample</button>
+        <button type="button" class="chip" id="sample-long">Long-name sample</button>
+        <button type="button" class="chip" id="sample-invalid">Invalid sample</button>
+      </div>
+
+      <section id="result" class="result" aria-live="polite"></section>
+
+      <div class="checkin-bar">
+        <span id="checkin-count">Checked in: 0 / 25</span>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="small-btn" id="reset-checkins">Reset Check-Ins</button>
+          <button type="button" class="small-btn" id="lock-admin">Lock Desk</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-links">
+      <a href="./walkthrough.html" style="color:var(--cyan);text-decoration:none;font-weight:600;">How the whole system works →</a>
+      <a href="https://github.com/komals21010-hub/tes-qr-entry-passes" style="color:var(--muted);text-decoration:none;">GitHub Repo</a>
+    </div>
+  </main>
+
+  <canvas id="scan-canvas" style="display:none;"></canvas>
+  <script src="./vendor/jsQR.js"></script>
+  <script src="./output/validator_data.js"></script>
+  <script>
+    const DEFAULT_PIN_HASH = window.TES_ADMIN_PIN_HASH || "d5f73f2158503ab72a1f6bd47a39995d31715d4e92ee0bae6e4aa9775203199d";
+    const PIN_SESSION_KEY = "tes_active_admin_pin_v2";
+    const CHECKIN_KEY = "tes_checked_in_passes_v1";
+
+    const tickets = window.TES_TICKETS || {};
+    const totalCount = Object.keys(tickets).length;
+
+    const lockView = document.getElementById("lock-view");
+    const adminView = document.getElementById("admin-view");
+    const pinInput = document.getElementById("pin-input");
+    const pinError = document.getElementById("pin-error");
+    const pendingNote = document.getElementById("pending-pass-note");
+    const input = document.getElementById("ticket-input");
+    const result = document.getElementById("result");
+    const countEl = document.getElementById("checkin-count");
+    const scannerBox = document.getElementById("scanner-box");
+    const videoEl = document.getElementById("camera-video");
+    const scanCanvas = document.getElementById("scan-canvas");
+    const scanCtx = scanCanvas.getContext("2d", { willReadFrequently: true });
+    const scanErr = document.getElementById("scan-err");
+
+    let activeStream = null;
+    let scanTimer = null;
+    let detector = null;
+
+    const params = new URLSearchParams(window.location.search);
+    const urlId = params.get("id");
+    const urlSig = (params.get("s") || "").trim().toLowerCase();
+    const urlPinPrefix = (params.get("p") || "").trim().toLowerCase();
+    const urlData = params.get("d") || "";
+
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text.trim()));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function decodePayloadBase64Url(token) {
+      try {
+        const b64 = token.replace(/-/g, "+").replace(/_/g, "/");
+        const bin = atob(b64);
+        const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+        return JSON.parse(new TextDecoder().decode(bytes));
+      } catch {
+        return null;
+      }
+    }
+
+    function loadCheckins() {
+      try {
+        return JSON.parse(localStorage.getItem(CHECKIN_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveCheckins(data) {
+      localStorage.setItem(CHECKIN_KEY, JSON.stringify(data));
+      updateCount(data);
+    }
+
+    function updateCount(data = loadCheckins()) {
+      const checkedCount = Object.keys(data).length;
+      countEl.textContent = `Checked in: ${checkedCount} / ${Math.max(totalCount, checkedCount)}`;
+    }
+
+    function parseQrInput(rawValue) {
+      const text = (rawValue || "").trim();
+      if (text.includes("id=")) {
+        try {
+          const url = text.startsWith("http") ? new URL(text) : new URL("https://x/?" + text.replace(/^\?/, ""));
+          return {
+            id: (url.searchParams.get("id") || "").trim().toUpperCase(),
+            sig: (url.searchParams.get("s") || "").trim().toLowerCase(),
+            pinPrefix: (url.searchParams.get("p") || "").trim().toLowerCase(),
+            data: url.searchParams.get("d") || "",
+          };
+        } catch {}
+      }
+      return { id: text.toUpperCase(), sig: "", pinPrefix: "", data: "" };
+    }
+
+    async function pinMatchesPass(pin, requiredPinPrefix) {
+      const hashed = await sha256Hex(pin);
+      if (requiredPinPrefix) return hashed.startsWith(requiredPinPrefix);
+      return hashed === DEFAULT_PIN_HASH;
+    }
+
+    function renderActionFooter() {
+      return `
+        <div class="scan-actions">
+          <button type="button" id="scan-more-btn" style="flex:1;">Scan More (Open Camera)</button>
+          <button type="button" id="clear-next-btn" class="secondary">Clear</button>
+        </div>
+      `;
+    }
+
+    function bindResultButtons() {
+      const scanMore = document.getElementById("scan-more-btn");
+      const clearNext = document.getElementById("clear-next-btn");
+      if (scanMore) {
+        scanMore.addEventListener("click", () => {
+          result.className = "result";
+          result.innerHTML = "";
+          input.value = "";
+          startCamera();
+        });
+      }
+      if (clearNext) {
+        clearNext.addEventListener("click", () => {
+          result.className = "result";
+          result.innerHTML = "";
+          input.value = "";
+          input.focus();
+        });
+      }
+    }
+
+    async function verify(rawValue) {
+      const activePin = sessionStorage.getItem(PIN_SESSION_KEY) || "";
+      const parsed = parseQrInput(rawValue);
+      const id = parsed.id;
+      const sig = parsed.sig || (id === (urlId || "").trim().toUpperCase() ? urlSig : "");
+      const pinPrefix = parsed.pinPrefix || (id === (urlId || "").trim().toUpperCase() ? urlPinPrefix : "");
+      const dataToken = parsed.data || (id === (urlId || "").trim().toUpperCase() ? urlData : "");
+
+      result.className = "result";
+
+      if (pinPrefix && !(await pinMatchesPass(activePin, pinPrefix))) {
+        sessionStorage.removeItem(PIN_SESSION_KEY);
+        showLockScreen(true);
+        return;
+      }
+
+      if (sig) {
+        const expectedSig = (await sha256Hex(`${id}:${activePin.trim()}`)).slice(0, 10);
+        if (sig !== expectedSig) {
+          result.classList.add("invalid");
+          result.innerHTML = `
+            <div class="status">INVALID QR SIGNATURE · ENTRY DENIED</div>
+            <div style="font-size:13px;color:var(--muted);">This QR code was not signed with the active Admin PIN.</div>
+            ${renderActionFooter()}
+          `;
+          bindResultButtons();
+          return;
+        }
+      }
+
+      let rec = tickets[id];
+      if (!rec && dataToken && sig) {
+        const decoded = decodePayloadBase64Url(dataToken);
+        if (decoded && decoded.n) {
+          rec = {
+            ticket_id: id,
+            name: decoded.n,
+            year: decoded.y || "1",
+            branch: decoded.b || "N/A",
+            event: decoded.e || "TES Tech Workshop 2026",
+          };
+        }
+      }
+
+      if (!rec) {
+        result.classList.add("invalid");
+        result.innerHTML = `
+          <div class="status">INVALID TICKET ID · ENTRY DENIED</div>
+          <div style="font-size:13px;color:var(--muted);">No matching registration found for <code>${id || "(empty)"}</code>.</div>
+          ${renderActionFooter()}
+        `;
+        bindResultButtons();
+        return;
+      }
+
+      const checkedIn = loadCheckins();
+      if (checkedIn[id]) {
+        result.classList.add("duplicate");
+        result.innerHTML = `
+          <div class="status">⚠ WARNING: DUPLICATE ENTRY</div>
+          <div class="warn-box">
+            Already checked in at <strong>${checkedIn[id].time}</strong> (${id}). Do not admit a second time.
+          </div>
+          <div class="meta">
+            <div><span>Attendee</span><strong>${rec.name}</strong></div>
+            <div><span>Event</span><strong>${rec.event}</strong></div>
+            <div><span>Year</span><strong>Year ${rec.year}</strong></div>
+            <div><span>Branch</span><strong>${rec.branch}</strong></div>
+          </div>
+          ${renderActionFooter()}
+        `;
+        bindResultButtons();
+        return;
+      }
+
+      const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      checkedIn[id] = { name: rec.name, time: now };
+      saveCheckins(checkedIn);
+
+      result.classList.add("valid");
+      result.innerHTML = `
+        <div class="status">VALID ENTRY PASS · CHECKED IN (${now})</div>
+        <div class="meta">
+          <div><span>Attendee</span><strong>${rec.name}</strong></div>
+          <div><span>Event</span><strong>${rec.event}</strong></div>
+          <div><span>Year</span><strong>Year ${rec.year}</strong></div>
+          <div><span>Branch</span><strong>${rec.branch}</strong></div>
+        </div>
+        ${renderActionFooter()}
+      `;
+      bindResultButtons();
+    }
+
+    function stopCamera() {
+      if (scanTimer) { clearTimeout(scanTimer); scanTimer = null; }
+      if (activeStream) {
+        activeStream.getTracks().forEach((t) => t.stop());
+        activeStream = null;
+      }
+      videoEl.srcObject = null;
+      scannerBox.classList.remove("active");
+    }
+
+    function handleDecodedQr(decodedText) {
+      stopCamera();
+      const parsed = parseQrInput(decodedText);
+      input.value = parsed.id || decodedText;
+      verify(decodedText);
+    }
+
+    async function scanFrame() {
+      if (!activeStream) return;
+      if (videoEl.readyState >= 2 && videoEl.videoWidth > 0) {
+        try {
+          if (detector) {
+            const codes = await detector.detect(videoEl);
+            if (codes.length && codes[0].rawValue) {
+              handleDecodedQr(codes[0].rawValue);
+              return;
+            }
+          } else if (window.jsQR) {
+            scanCanvas.width = videoEl.videoWidth;
+            scanCanvas.height = videoEl.videoHeight;
+            scanCtx.drawImage(videoEl, 0, 0, scanCanvas.width, scanCanvas.height);
+            const imgData = scanCtx.getImageData(0, 0, scanCanvas.width, scanCanvas.height);
+            const code = window.jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: "dontInvert" });
+            if (code && code.data) {
+              handleDecodedQr(code.data);
+              return;
+            }
+          }
+        } catch {}
+      }
+      scanTimer = setTimeout(scanFrame, 160);
+    }
+
+    async function startCamera() {
+      scanErr.style.display = "none";
+      stopCamera();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        scanErr.textContent = "Camera API not available in this browser — use Scan Image or paste the Ticket ID.";
+        scanErr.style.display = "block";
+        return;
+      }
+      try {
+        if ("BarcodeDetector" in window && !detector) {
+          detector = new BarcodeDetector({ formats: ["qr_code"] });
+        }
+      } catch {
+        detector = null;
+      }
+      try {
+        activeStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false,
+        });
+        videoEl.srcObject = activeStream;
+        await videoEl.play();
+        scannerBox.classList.add("active");
+        scanFrame();
+      } catch (err) {
+        stopCamera();
+        scanErr.textContent = "Could not open camera (permission denied or no camera found). You can use Scan Image or paste the ID below.";
+        scanErr.style.display = "block";
+      }
+    }
+
+    document.getElementById("open-camera-btn").addEventListener("click", startCamera);
+    document.getElementById("close-camera-btn").addEventListener("click", stopCamera);
+
+    document.getElementById("qr-image-input").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      scanErr.style.display = "none";
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        scanCanvas.width = img.naturalWidth;
+        scanCanvas.height = img.naturalHeight;
+        scanCtx.drawImage(img, 0, 0);
+        const imgData = scanCtx.getImageData(0, 0, scanCanvas.width, scanCanvas.height);
+        const code = window.jsQR ? window.jsQR(imgData.data, imgData.width, imgData.height) : null;
+        URL.revokeObjectURL(url);
+        if (code && code.data) {
+          handleDecodedQr(code.data);
+        } else {
+          scanErr.textContent = "No QR code detected in that image.";
+          scanErr.style.display = "block";
+        }
+      };
+      img.src = url;
+      e.target.value = "";
+    });
+
+    async function showAdminDesk() {
+      lockView.style.display = "none";
+      adminView.style.display = "block";
+      updateCount();
+      if (urlId) {
+        input.value = urlId.trim().toUpperCase();
+        await verify(window.location.search);
+      }
+    }
+
+    function showLockScreen(customNotice = false) {
+      stopCamera();
+      adminView.style.display = "none";
+      lockView.style.display = "block";
+      if (urlId || customNotice) {
+        pendingNote.style.display = "block";
+        pendingNote.textContent = "Pass QR scanned. Enter the Admin PIN used when creating this pass to verify check-in.";
+      }
+    }
+
+    document.getElementById("pin-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const entered = pinInput.value.trim();
+      if (await pinMatchesPass(entered, urlPinPrefix)) {
+        pinError.style.display = "none";
+        pinInput.value = "";
+        sessionStorage.setItem(PIN_SESSION_KEY, entered);
+        await showAdminDesk();
+      } else {
+        pinError.style.display = "block";
+      }
+    });
+
+    document.getElementById("lock-admin").addEventListener("click", () => {
+      sessionStorage.removeItem(PIN_SESSION_KEY);
+      result.className = "result";
+      result.innerHTML = "";
+      showLockScreen();
+    });
+
+    document.getElementById("verify-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      verify(input.value);
+    });
+
+    const ids = Object.keys(tickets);
+    const firstId = ids[0] || "TES26-04AD-1241";
+    const longId = (Object.values(tickets).find((t) => t.name.length > 25) || {}).ticket_id || firstId;
+
+    document.getElementById("sample-valid").addEventListener("click", () => {
+      input.value = firstId;
+      verify(firstId);
+    });
+    document.getElementById("sample-long").addEventListener("click", () => {
+      input.value = longId;
+      verify(longId);
+    });
+    document.getElementById("sample-invalid").addEventListener("click", () => {
+      input.value = "TES26-FAKE-9999";
+      verify("TES26-FAKE-9999");
+    });
+    document.getElementById("reset-checkins").addEventListener("click", () => {
+      localStorage.removeItem(CHECKIN_KEY);
+      updateCount({});
+      result.className = "result";
+      result.innerHTML = "";
+    });
+
+    async function boot() {
+      const savedPin = sessionStorage.getItem(PIN_SESSION_KEY);
+      if (savedPin && (await pinMatchesPass(savedPin, urlPinPrefix))) {
+        await showAdminDesk();
+      } else {
+        showLockScreen();
+      }
+    }
+    boot();
+  </script>
+</body>
+</html>

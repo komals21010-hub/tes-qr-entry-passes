@@ -1,0 +1,33 @@
+name,email,year,branch
+Sample One,one@example.test,1,CSE
+sample one,ONE@example.test ,1,CSE
+Sample Two,two@example.test,2,ECE
+,,,
+Aarav Sharma,aarav.sharma@example.test,1,CSE
+aarav sharma,AARAV.SHARMA@EXAMPLE.TEST ,1,CSE
+Diya Nair,diya.nair@example.test,1,ECE
+Rohan Verma,rohan.verma@example.test,2,CSE
+Harshavardhan Venkatasubramanian,harshavardhan.v@example.test,1,CSE
+Ananya Deshmukh,ananya.deshmukh@example.test,1,IT
+  ,  , , 
+Kabir Malhotra,kabir.malhotra@example.test,2,ME
+Thirumalai Venkata Subramanian,thirumalai.vs@example.test,1,ECE
+Sneha Kulkarni,sneha.kulkarni@example.test,3,CSE
+sneha kulkarni, sneha.kulkarni@example.test,3,CSE
+Vikramaditya Rajagopalan,vikram.r@example.test,2,EE
+Ishaan Joshi,ishaan.joshi@example.test,1,CSE
+Meera Krishnan,meera.krishnan@example.test,2,AI&DS
+,,,
+Arjun Chatterjee,arjun.chatterjee@example.test,1,IT
+Priyadarshini Balasubramanian Iyer,priyadarshini.bi@example.test,1,CSE
+Devansh Agarwal,devansh.agarwal@example.test,3,ECE
+devansh agarwal ,DEVANSH.AGARWAL@example.test ,3,ECE
+Niharika Sengupta,niharika.s@example.test,2,CSE
+Siddharth Bansal,siddharth.bansal@example.test,1,ME
+Tanvi Gokhale,tanvi.gokhale@example.test,4,CSE
+Yashwant Narasimhan,yashwant.n@example.test,2,ECE
+Kavyanjali Venkateshwaran,kavyanjali.v@example.test,1,AI&DS
+Pranav Kulkarni,pranav.k@example.test,1,EE
+Riya Saxena,riya.saxena@example.test,2,IT
+Aditya Menon,aditya.menon@example.test,1,CSE
+Zoya Siddiqui,zoya.siddiqui@example.test,1,CSE

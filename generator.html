@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Enigma Society (TES) — Admin Pass Generator</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --card: #0f172a;
+      --inner: #111c33;
+      --border: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --indigo: #818cf8;
+      --green: #34d399;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #13203b 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 22px 18px 40px;
+    }
+    .wrap { max-width: 1160px; margin: 0 auto; display: grid; gap: 18px; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--inner);
+      border: 1px solid var(--border);
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    h1 { margin: 8px 0 4px; font-size: 24px; }
+    .sub { margin: 0; color: var(--muted); font-size: 13px; }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-btn {
+      text-decoration: none;
+      padding: 8px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .nav-btn.active { background: var(--cyan); color: #090d16; border-color: var(--cyan); }
+    .grid {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: grid;
+      gap: 13px;
+    }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    input, textarea, select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--inner);
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, textarea:focus { border-color: var(--cyan); }
+    textarea {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      min-height: 135px;
+      resize: vertical;
+    }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    button, .btn {
+      padding: 9px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--inner);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    button.primary, .btn.primary { background: var(--cyan); color: #090d16; border-color: var(--cyan); }
+    button.green { background: var(--green); color: #090d16; border-color: var(--green); }
+    .stats {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--inner);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+    }
+    .stats strong { color: var(--green); }
+    .preview-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+    }
+    .preview-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .canvas-box { display: flex; justify-content: center; }
+    canvas {
+      width: 100%;
+      max-width: 420px;
+      height: auto;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    .hint { font-size: 11.5px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <span class="pill">THE ENIGMA SOCIETY (TES) · ADMIN PASS STUDIO</span>
+        <h1>Create QR Entry Passes</h1>
+        <p class="sub">Set your own Admin PIN, add students or load a CSV, and generate signed QR passes checked by that exact PIN.</p>
+      </div>
+      <nav>
+        <a class="nav-btn active" href="./generator.html">Create Passes</a>
+        <a class="nav-btn" href="./validator.html">Admin Check-In</a>
+        <a class="nav-btn" href="./walkthrough.html">How It Works</a>
+        <a class="nav-btn" href="https://github.com/komals21010-hub/tes-qr-entry-passes">GitHub</a>
+      </nav>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <div>
+          <label for="admin-pin">Your Admin PIN (required to check generated QRs later)</label>
+          <input id="admin-pin" type="text" value="TES2026" placeholder="Create any Admin PIN (e.g. MYPIN99)" />
+          <div class="hint" style="margin-top:4px;">Every QR code generated below is signed with this PIN. Only an admin with this PIN can verify it.</div>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <label for="event-title">Event Name</label>
+            <input id="event-title" type="text" value="TES Tech Workshop 2026" />
+          </div>
+          <div>
+            <label for="event-date">Date &amp; Venue</label>
+            <input id="event-date" type="text" value="Dec 10, 2026  |  Main Auditorium" />
+          </div>
+        </div>
+
+        <div style="border-top:1px solid var(--border);padding-top:10px;">
+          <label>Quick Add Student</label>
+          <div class="two-col">
+            <input id="add-name" type="text" placeholder="Full Name" />
+            <input id="add-email" type="text" placeholder="Email address" />
+          </div>
+          <div class="two-col" style="margin-top:8px;">
+            <input id="add-year" type="text" placeholder="Year (e.g. 1)" value="1" />
+            <input id="add-branch" type="text" placeholder="Branch (e.g. CSE)" value="CSE" />
+          </div>
+          <button id="add-student-btn" type="button" style="width:100%;margin-top:8px;">+ Add Student to List</button>
+        </div>
+
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+            <label for="csv-box" style="margin:0;">Registrations CSV (auto-skips blanks &amp; duplicates)</label>
+            <button id="reset-csv-btn" type="button" style="padding:4px 8px;font-size:11px;">Reset Sample</button>
+          </div>
+          <textarea id="csv-box" spellcheck="false"></textarea>
+          <div class="row" style="margin-top:8px;">
+            <span class="hint">Upload .csv:</span>
+            <input id="csv-upload" type="file" accept=".csv,text/csv" style="width:auto;flex:1;font-size:12px;" />
+          </div>
+        </div>
+
+        <div class="stats" id="csv-stats">Loading registrations.csv...</div>
+
+        <div class="row">
+          <button id="dl-png-btn" class="primary" type="button" style="flex:1;">Download Pass PNG</button>
+          <a id="test-scan-btn" class="btn" href="./validator.html" style="flex:1;">Test in Check-In Desk →</a>
+        </div>
+        <div class="row">
+          <button id="dl-js-btn" type="button" style="flex:1;font-size:12px;">Export validator_data.js</button>
+          <button id="dl-json-btn" type="button" style="flex:1;font-size:12px;">Export tickets_manifest.json</button>
+        </div>
+      </section>
+
+      <section class="preview-card">
+        <div class="preview-top">
+          <div class="row">
+            <button id="prev-btn" type="button">← Prev</button>
+            <select id="person-select" style="width:auto;min-width:210px;"></select>
+            <button id="next-btn" type="button">Next →</button>
+          </div>
+          <span class="hint" id="pass-info"></span>
+        </div>
+
+        <div class="canvas-box">
+          <canvas id="pass-canvas" width="900" height="1400"></canvas>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="./vendor/qrcode.js"></script>
+  <script>
+    const VALIDATOR_BASE = "https://komals21010-hub.github.io/tes-qr-entry-passes/validator.html";
+
+    const pinInput = document.getElementById("admin-pin");
+    const eventInput = document.getElementById("event-title");
+    const dateInput = document.getElementById("event-date");
+    const csvBox = document.getElementById("csv-box");
+    const statsEl = document.getElementById("csv-stats");
+    const personSelect = document.getElementById("person-select");
+    const passInfo = document.getElementById("pass-info");
+    const testScanBtn = document.getElementById("test-scan-btn");
+    const canvas = document.getElementById("pass-canvas");
+    const ctx = canvas.getContext("2d");
+
+    let defaultCsv = "";
+    let attendees = [];
+    let currentIndex = 0;
+    let currentQrUrl = "";
+
+    function cleanText(s) {
+      return (s || "").trim().replace(/\s+/g, " ");
+    }
+
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function encodePayloadBase64Url(obj) {
+      const bytes = new TextEncoder().encode(JSON.stringify(obj));
+      let bin = "";
+      bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function parseCsvLine(line) {
+      const out = [];
+      let cur = "";
+      let q = false;
+      for (const ch of line) {
+        if (ch === '"') q = !q;
+        else if (ch === "," && !q) { out.push(cur); cur = ""; }
+        else cur += ch;
+      }
+      out.push(cur);
+      return out;
+    }
+
+    function parseCsv(text) {
+      const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/);
+      if (!lines.length) return { list: [], blanks: 0, dups: 0 };
+      const header = parseCsvLine(lines[0]).map((h) => cleanText(h).toLowerCase());
+      const ni = Math.max(0, header.indexOf("name"));
+      const ei = header.indexOf("email") !== -1 ? header.indexOf("email") : 1;
+      const yi = header.indexOf("year") !== -1 ? header.indexOf("year") : 2;
+      const bi = header.indexOf("branch") !== -1 ? header.indexOf("branch") : 3;
+
+      const seen = new Set();
+      const list = [];
+      let blanks = 0;
+      let dups = 0;
+
+      for (let i = 1; i < lines.length; i++) {
+        if (!lines[i].trim()) {
+          if (i < lines.length - 1) blanks++;
+          continue;
+        }
+        const cols = parseCsvLine(lines[i]);
+        const name = cleanText(cols[ni]);
+        const email = cleanText(cols[ei]).toLowerCase();
+        const year = cleanText(cols[yi]);
+        const branch = cleanText(cols[bi]) || "N/A";
+        if (!name || !email) { blanks++; continue; }
+        if (seen.has(email)) { dups++; continue; }
+        seen.add(email);
+        list.push({ name, email, year, branch });
+      }
+      return { list, blanks, dups };
+    }
+
+    function formatYear(y) {
+      const map = { "1": "1st Year", "2": "2nd Year", "3": "3rd Year", "4": "4th Year" };
+      return map[y] || (y ? `Year ${y}` : "N/A");
+    }
+
+    function drawRoundRect(x, y, w, h, r, fill, stroke, lineWidth = 2) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth; ctx.stroke(); }
+    }
+
+    function fitLines(text, maxW) {
+      for (let size = 44; size >= 26; size -= 2) {
+        ctx.font = `bold ${size}px -apple-system, BlinkMacSystemFont, Arial, sans-serif`;
+        if (ctx.measureText(text).width <= maxW) return { lines: [text], size };
+      }
+      const words = text.split(" ");
+      let lines = [text];
+      if (words.length > 1) {
+        let best = 1, bestDiff = Infinity;
+        for (let i = 1; i < words.length; i++) {
+          const d = Math.abs(words.slice(0, i).join(" ").length - words.slice(i).join(" ").length);
+          if (d < bestDiff) { bestDiff = d; best = i; }
+        }
+        lines = [words.slice(0, best).join(" "), words.slice(best).join(" ")];
+      }
+      for (let size = 32; size >= 20; size -= 2) {
+        ctx.font = `bold ${size}px -apple-system, BlinkMacSystemFont, Arial, sans-serif`;
+        if (Math.max(...lines.map((l) => ctx.measureText(l).width)) <= maxW) return { lines, size };
+      }
+      return { lines, size: 20 };
+    }
+
+    async function buildPassData(person) {
+      const pin = (pinInput.value || "").trim() || "TES2026";
+      const eventTitle = cleanText(eventInput.value) || "TES Tech Workshop 2026";
+      const tidHex = (await sha256Hex("TES26:" + person.email)).toUpperCase();
+      const ticketId = `TES26-${tidHex.slice(0, 4)}-${tidHex.slice(4, 8)}`;
+      const sig = (await sha256Hex(`${ticketId}:${pin}`)).slice(0, 10);
+      const pinPrefix = (await sha256Hex(pin)).slice(0, 16);
+      const dataToken = encodePayloadBase64Url({
+        n: person.name,
+        y: person.year,
+        b: person.branch,
+        e: eventTitle,
+      });
+      const qrUrl = `${VALIDATOR_BASE}?id=${ticketId}&s=${sig}&p=${pinPrefix}&d=${dataToken}`;
+      const localUrl = `./validator.html?id=${ticketId}&s=${sig}&p=${pinPrefix}&d=${dataToken}`;
+      return { ticketId, sig, pinPrefix, qrUrl, localUrl, eventTitle };
+    }
+
+    async function renderCurrentPass() {
+      const person = attendees[currentIndex] || { name: "Sample Student", email: "sample@example.test", year: "1", branch: "CSE" };
+      const pin = (pinInput.value || "").trim() || "TES2026";
+      const dateLine = cleanText(dateInput.value) || "Dec 10, 2026  |  Main Auditorium";
+      const meta = await buildPassData(person);
+      currentQrUrl = meta.qrUrl;
+      testScanBtn.href = meta.localUrl;
+      passInfo.textContent = `${person.name} · PIN-protected QR ready`;
+
+      // Outer background & card
+      ctx.fillStyle = "#090D16";
+      ctx.fillRect(0, 0, 900, 1400);
+      drawRoundRect(48, 48, 804, 1304, 32, "#0F172A", "#1E293B", 3);
+      drawRoundRect(80, 60, 740, 8, 4, "#38BDF8", null);
+
+      // Pill
+      drawRoundRect(96, 108, 400, 44, 22, "#111C33", "#1E293B", 2);
+      ctx.beginPath();
+      ctx.arc(120, 130, 6, 0, Math.PI * 2);
+      ctx.fillStyle = "#34D399";
+      ctx.fill();
+      ctx.fillStyle = "#F8FAFC";
+      ctx.font = "bold 16px -apple-system, BlinkMacSystemFont, Arial, sans-serif";
+      ctx.textBaseline = "middle";
+      ctx.fillText("THE ENIGMA SOCIETY · ENTRY PASS", 138, 131);
+
+      // Event heading
+      const words = meta.eventTitle.split(" ");
+      const splitAt = Math.max(1, Math.ceil(words.length / 2));
+      const line1 = words.slice(0, splitAt).join(" ");
+      const line2 = words.slice(splitAt).join(" ");
+      ctx.textBaseline = "top";
+      ctx.font = "bold 44px -apple-system, BlinkMacSystemFont, Arial, sans-serif";
+      ctx.fillStyle = "#F8FAFC";
+      ctx.fillText(line1, 96, 198);
+      if (line2) {
+        ctx.fillStyle = "#38BDF8";
+        ctx.fillText(line2, 96, 250);
+      }
+      ctx.fillStyle = "#94A3B8";
+      ctx.font = "22px -apple-system, BlinkMacSystemFont, Arial, sans-serif";
+      ctx.fillText(dateLine, 96, 316);
+
+      // Attendee box
+      drawRoundRect(96, 378, 708, 272, 20, "#111C33", "#1E293B", 2);
+      ctx.fillStyle = "#94A3B8";
+      ctx.font = "bold 16px -apple-system, BlinkMacSystemFont, Arial, sans-serif";
+      ctx.fillText("ATTENDEE NAME", 132, 412);
+
+      const fitted = fitLines(person.name, 636);
+      ctx.fillStyle = "#F8FAFC";
+      ctx.font = `bold ${fitted.size}px -apple-system, BlinkMacSystemFont, Arial, sans-serif`;
+      if (fitted.lines.length === 1) {
+        ctx.fillText(fitted.lines[0], 132, 444);
+      } else {
+        ctx.fillText(fitted.lines[0], 132, 438);
+        ctx.fillText(fitted.lines[1], 132, 476);
+      }
+
+      ctx.strokeStyle = "#1E293B";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(132, 540);
+      ctx.lineTo(768, 540);
+      ctx.stroke();
+
+      ctx.fillStyle = "#94A3B8";
+      ctx.font = "bold 16px -apple-system, BlinkMacSystemFont, Arial, sans-serif";
+      ctx.fillText("YEAR", 132, 566);
+      ctx.fillText("BRANCH", 460, 566);
+
+      ctx.font = "bold 26px -apple-system, BlinkMacSystemFont, Arial, sans-serif";
+      ctx.fillStyle = "#F8FAFC";
+      ctx.fillText(formatYear(person.year), 132, 594);
+      ctx.fillStyle = "#818CF8";
+      ctx.fillText(person.branch, 460, 594);
+
+      // Perforation divider & notches
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([12, 12]);
+      ctx.beginPath();
+      ctx.moveTo(104, 708);
+      ctx.lineTo(796, 708);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#090D16";
+      ctx.beginPath(); ctx.arc(48, 708, 24, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(852, 708, 24, 0, Math.PI * 2); ctx.fill();
+
+      // QR backing card & crisp QR matrix (no ID printed below)
+      const qrBox = 456, pad = 24;
+      const panelW = qrBox + pad * 2;
+      const px0 = (900 - panelW) / 2;
+      const py0 = 758;
+      drawRoundRect(px0, py0, panelW, panelW, 24, "#FFFFFF", null);
+
+      const qr = window.qrcode(0, "M");
+      qr.addData(meta.qrUrl);
+      qr.make();
+      const count = qr.getModuleCount();
+      const cell = qrBox / count;
+      ctx.fillStyle = "#090D16";
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (qr.isDark(r, c)) {
+            ctx.fillRect(
+              Math.floor(px0 + pad + c * cell),
+              Math.floor(py0 + pad + r * cell),
+              Math.ceil(cell),
+              Math.ceil(cell)
+            );
+          }
+        }
+      }
+
+      ctx.fillStyle = "#94A3B8";
+      ctx.font = "bold 16px -apple-system, BlinkMacSystemFont, Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("ADMIN SCAN ONLY · PRESENT AT ENTRY DESK", 450, py0 + panelW + 48);
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+    }
+
+    function refreshList() {
+      const parsed = parseCsv(csvBox.value);
+      attendees = parsed.list;
+      statsEl.innerHTML = `<strong>${attendees.length}</strong> unique passes ready · ${parsed.blanks} blank skipped · ${parsed.dups} duplicate emails skipped`;
+
+      personSelect.innerHTML = "";
+      attendees.forEach((p, i) => {
+        const opt = document.createElement("option");
+        opt.value = i;
+        opt.textContent = `${String(i + 1).padStart(2, "0")}. ${p.name}`;
+        personSelect.appendChild(opt);
+      });
+      if (currentIndex >= attendees.length) currentIndex = Math.max(0, attendees.length - 1);
+      personSelect.value = currentIndex;
+      renderCurrentPass();
+    }
+
+    function slugify(name) {
+      return name.replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "") || "attendee";
+    }
+
+    function downloadText(filename, text, mime) {
+      const blob = new Blob([text], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+    }
+
+    async function buildManifestObject() {
+      const pin = (pinInput.value || "").trim() || "TES2026";
+      const pinHash = await sha256Hex(pin);
+      const records = {};
+      for (const p of attendees) {
+        const meta = await buildPassData(p);
+        records[meta.ticketId] = {
+          ticket_id: meta.ticketId,
+          qr_url: meta.qrUrl,
+          name: p.name,
+          email: p.email,
+          year: p.year,
+          branch: p.branch,
+          event: meta.eventTitle,
+          society: "The Enigma Society (TES)",
+        };
+      }
+      return { admin_pin_hash: pinHash, tickets: records };
+    }
+
+    document.getElementById("add-student-btn").addEventListener("click", () => {
+      const name = cleanText(document.getElementById("add-name").value);
+      const email = cleanText(document.getElementById("add-email").value);
+      const year = cleanText(document.getElementById("add-year").value) || "1";
+      const branch = cleanText(document.getElementById("add-branch").value) || "CSE";
+      if (!name || !email) return;
+      csvBox.value = csvBox.value.trimEnd() + `\n${name},${email},${year},${branch}`;
+      document.getElementById("add-name").value = "";
+      document.getElementById("add-email").value = "";
+      refreshList();
+      currentIndex = Math.max(0, attendees.length - 1);
+      personSelect.value = currentIndex;
+      renderCurrentPass();
+    });
+
+    document.getElementById("dl-png-btn").addEventListener("click", async () => {
+      await renderCurrentPass();
+      const person = attendees[currentIndex] || { name: "sample_pass" };
+      const a = document.createElement("a");
+      a.download = `${String(currentIndex + 1).padStart(2, "0")}_${slugify(person.name)}.png`;
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+    });
+
+    document.getElementById("dl-js-btn").addEventListener("click", async () => {
+      const manifest = await buildManifestObject();
+      downloadText(
+        "validator_data.js",
+        `// Generated by TES Admin Pass Studio\nwindow.TES_ADMIN_PIN_HASH = ${JSON.stringify(manifest.admin_pin_hash)};\nwindow.TES_TICKETS = ${JSON.stringify(manifest.tickets, null, 2)};\n`,
+        "application/javascript"
+      );
+    });
+
+    document.getElementById("dl-json-btn").addEventListener("click", async () => {
+      const manifest = await buildManifestObject();
+      downloadText("tickets_manifest.json", JSON.stringify(manifest, null, 2), "application/json");
+    });
+
+    [pinInput, eventInput, dateInput].forEach((el) => el.addEventListener("input", renderCurrentPass));
+    csvBox.addEventListener("input", refreshList);
+    personSelect.addEventListener("change", () => { currentIndex = Number(personSelect.value); renderCurrentPass(); });
+    document.getElementById("prev-btn").addEventListener("click", () => {
+      if (!attendees.length) return;
+      currentIndex = (currentIndex - 1 + attendees.length) % attendees.length;
+      personSelect.value = currentIndex;
+      renderCurrentPass();
+    });
+    document.getElementById("next-btn").addEventListener("click", () => {
+      if (!attendees.length) return;
+      currentIndex = (currentIndex + 1) % attendees.length;
+      personSelect.value = currentIndex;
+      renderCurrentPass();
+    });
+    document.getElementById("reset-csv-btn").addEventListener("click", () => {
+      csvBox.value = defaultCsv;
+      currentIndex = 0;
+      refreshList();
+    });
+    document.getElementById("csv-upload").addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      f.text().then((txt) => { csvBox.value = txt; currentIndex = 0; refreshList(); });
+    });
+
+    async function init() {
+      const res = await fetch("./registrations.csv");
+      defaultCsv = await res.text();
+      csvBox.value = defaultCsv;
+      refreshList();
+    }
+    init();
+  </script>
+</body>
+</html>

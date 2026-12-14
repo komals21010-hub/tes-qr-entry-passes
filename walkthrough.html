@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Enigma Society (TES) — QR Entry Pass Walkthrough</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --card: #0f172a;
+      --inner: #111c33;
+      --border: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --indigo: #818cf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #13203b 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 28px 18px 48px;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 20px; }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--inner);
+      border: 1px solid var(--border);
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    h1 { margin: 10px 0 6px; font-size: 26px; }
+    .sub { margin: 0; color: var(--muted); font-size: 14px; }
+    .nav-links { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-link {
+      text-decoration: none;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+    }
+    .btn-link.primary { background: var(--cyan); color: #090d16; border-color: var(--cyan); }
+    .stages {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+    .stage-btn {
+      text-align: left;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .stage-btn.active { border-color: var(--cyan); background: #121f38; }
+    .stage-num { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted); }
+    .stage-btn.active .stage-num { color: var(--cyan); }
+    .stage-title { font-weight: 700; font-size: 14px; margin-top: 4px; }
+    .stage-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .stage-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .stage-head h2 { margin: 0; font-size: 18px; }
+    .code-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--inner);
+      border: 1px solid var(--border);
+      color: var(--cyan);
+    }
+    .desc { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; }
+    .sim-label { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--cyan); }
+    .sim-grid h3 { margin: 4px 0 6px; font-size: 17px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-top: 12px; }
+    input {
+      width: 100%;
+      margin-top: 6px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--inner);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus { border-color: var(--cyan); }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .chip {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--inner);
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--cyan); }
+    .box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--inner);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .kv { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .kv + .kv { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+    .action-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: none;
+      background: var(--cyan);
+      color: #090d16;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .row { display: flex; gap: 8px; margin-top: 12px; }
+    .row input { margin-top: 0; text-transform: uppercase; }
+    .row button {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--inner);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ok { color: var(--green); font-weight: 700; }
+    .warn { color: var(--amber); font-weight: 700; }
+    .bad { color: var(--red); font-weight: 700; }
+    .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .meta-grid span { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <span class="pill">THE ENIGMA SOCIETY (TES) · SYSTEM WALKTHROUGH</span>
+        <h1>How the TES QR Entry Pass System Works</h1>
+        <p class="sub">Explore the 4 pipeline stages or test deterministic Ticket ID hashing &amp; check-in lookup live below.</p>
+      </div>
+      <div class="nav-links">
+        <a class="btn-link" href="./generator.html">Create Passes</a>
+        <a class="btn-link primary" href="./validator.html">Admin Check-In →</a>
+        <a class="btn-link" href="https://github.com/komals21010-hub/tes-qr-entry-passes">GitHub Repo</a>
+      </div>
+    </header>
+
+    <nav class="stages" aria-label="Pipeline stages">
+      <button type="button" class="stage-btn active" data-stage="1">
+        <div class="stage-num">01 · INPUT</div>
+        <div class="stage-title">Clean &amp; Deduplicate CSV</div>
+        <div class="stage-meta">32 rows → 25 unique</div>
+      </button>
+      <button type="button" class="stage-btn" data-stage="2">
+        <div class="stage-num">02 · HASH</div>
+        <div class="stage-title">Deterministic Ticket ID</div>
+        <div class="stage-meta">SHA-256(event + email)</div>
+      </button>
+      <button type="button" class="stage-btn" data-stage="3">
+        <div class="stage-num">03 · GENERATE</div>
+        <div class="stage-title">QR Pass + Manifest</div>
+        <div class="stage-meta">25 PNGs + validator JS</div>
+      </button>
+      <button type="button" class="stage-btn" data-stage="4">
+        <div class="stage-num">04 · CHECK-IN</div>
+        <div class="stage-title">Scan &amp; Validate</div>
+        <div class="stage-meta">CLI or GitHub Pages</div>
+      </button>
+    </nav>
+
+    <section class="card">
+      <div class="stage-head">
+        <h2 id="stage-title"></h2>
+        <span class="code-tag" id="stage-file"></span>
+      </div>
+      <p class="desc" id="stage-desc"></p>
+      <div id="stage-body"></div>
+    </section>
+
+    <section class="sim-grid">
+      <div class="card">
+        <div class="sim-label">LIVE SIMULATOR · STEP 1 → 3</div>
+        <h3>Test Deterministic Ticket ID</h3>
+        <p class="sub">Spaces and uppercase differences normalize to the exact same Ticket ID on every rerun.</p>
+
+        <label>
+          Participant Email
+          <input id="sim-email" type="text" value="aarav.sharma@example.test" />
+        </label>
+
+        <div class="chips">
+          <button type="button" class="chip preset-email" data-email="aarav.sharma@example.test">Aarav (clean)</button>
+          <button type="button" class="chip preset-email" data-email="  AARAV.SHARMA@EXAMPLE.TEST  ">Aarav (messy duplicate)</button>
+          <button type="button" class="chip preset-email" data-email="diya.nair@example.test">Diya Nair</button>
+        </div>
+
+        <div class="box">
+          <div class="kv">
+            <span style="color:var(--muted)">Normalized payload:</span>
+            <code class="mono" id="sim-norm">TES26:aarav.sharma@example.test</code>
+          </div>
+          <div class="kv">
+            <span style="color:var(--muted)">SHA-256 Ticket ID:</span>
+            <code class="mono" id="sim-ticket" style="color:var(--cyan);font-weight:700;font-size:15px;">TES26-73F6-338B</code>
+          </div>
+        </div>
+
+        <button type="button" id="send-to-desk" class="action-btn">Send This ID to Check-In Validator →</button>
+      </div>
+
+      <div class="card">
+        <div class="sim-label" style="color:var(--green)">LIVE SIMULATOR · STEP 4</div>
+        <h3>Simulate Entry Desk Scan</h3>
+        <p class="sub">Checks all 25 real issued passes loaded directly from <code class="mono">./output/validator_data.js</code>.</p>
+
+        <div class="row">
+          <input id="desk-id" type="text" value="TES26-73F6-338B" />
+          <button type="button" id="desk-check">Verify</button>
+        </div>
+
+        <div class="chips">
+          <button type="button" class="chip preset-id" data-id="TES26-04AD-1241">Sample One (TES26-04AD-1241)</button>
+          <button type="button" class="chip preset-id" data-id="TES26-CF6B-B30E">Harshavardhan (TES26-CF6B-B30E)</button>
+          <button type="button" class="chip preset-id" data-id="TES26-FAKE-9999">Forged (TES26-FAKE-9999)</button>
+        </div>
+
+        <div class="box" id="desk-result"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="./output/validator_data.js"></script>
+  <script>
+    const TICKETS = window.TES_TICKETS || {};
+    const STAGES = {
+      1: {
+        title: "Stage 1: CSV Ingestion & Deduplication",
+        file: "generate_passes.py → load_tickets()",
+        desc: "Reads registrations.csv with UTF-8 BOM handling, discards blank/incomplete rows (3 skipped), and normalizes emails via .strip().lower() before deduplicating (4 skipped → 25 unique attendees).",
+        body: `<table>
+          <thead><tr><th>CSV Input Row</th><th>Action</th><th>Reason</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">Aarav Sharma, aarav.sharma@example.test</td><td class="ok">KEEP</td><td>First occurrence of normalized email</td></tr>
+            <tr><td class="mono">aarav sharma, AARAV.SHARMA@EXAMPLE.TEST </td><td class="warn">SKIP</td><td>Duplicate after .strip().lower()</td></tr>
+            <tr><td class="mono">,,,</td><td class="bad">SKIP</td><td>Blank row / missing name or email</td></tr>
+          </tbody>
+        </table>`
+      },
+      2: {
+        title: "Stage 2: Deterministic Ticket ID Generation",
+        file: "generate_passes.py → make_ticket_id()",
+        desc: "Each Ticket ID is derived from SHA-256('TES26:' + normalized_email) rather than a random UUID, so rerunning the script always generates the exact same ID per attendee.",
+        body: `<div class="box mono">
+          1. normalized = "TES26:" + email.strip().lower()<br/>
+          2. digest = sha256(normalized).hexdigest().upper()<br/>
+          3. ticket_id = f"TES26-{digest[:4]}-{digest[4:8]}"
+        </div>`
+      },
+      3: {
+        title: "Stage 3: QR Pass Rendering & Manifest Export",
+        file: "generate_passes.py → render_pass() + export_manifest()",
+        desc: "Renders 25 dark-mode 900×1400 PNG passes with auto-fitted names and QR codes encoding the live validator URL (?id=TES26-XXXX-XXXX), plus tickets_manifest.json and validator_data.js.",
+        body: `<div class="box">
+          <strong>Outputs generated:</strong>
+          <code>output/passes/*.png</code> (25 attendee passes),
+          <code>output/tickets_manifest.json</code> (CLI lookup), and
+          <code>output/validator_data.js</code> (GitHub Pages web lookup).
+        </div>`
+      },
+      4: {
+        title: "Stage 4: Event Check-In & Duplicate Blocking",
+        file: "validator.html & validate_ticket.py",
+        desc: "Scanning the QR pass opens validator.html?id=TES26-XXXX-XXXX directly on GitHub Pages, checks the attendee in on the first scan, and blocks repeat scans as duplicate entry.",
+        body: `<div class="box">
+          <span class="ok">First valid scan:</span> Marks attendee checked in and shows Name, Event, Year, and Branch.<br/>
+          <span class="warn">Repeat scan:</span> Flags ALREADY CHECKED IN and blocks duplicate entry.<br/>
+          <span class="bad">Unregistered ID:</span> Displays INVALID TICKET ID (CLI exits with status 1).
+        </div>`
+      }
+    };
+
+    function showStage(n) {
+      const s = STAGES[n];
+      document.getElementById("stage-title").textContent = s.title;
+      document.getElementById("stage-file").textContent = s.file;
+      document.getElementById("stage-desc").textContent = s.desc;
+      document.getElementById("stage-body").innerHTML = s.body;
+      document.querySelectorAll(".stage-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.stage === String(n));
+      });
+    }
+
+    document.querySelectorAll(".stage-btn").forEach((b) => {
+      b.addEventListener("click", () => showStage(b.dataset.stage));
+    });
+    showStage(1);
+
+    async function computeId(email) {
+      const payload = "TES26:" + email.trim().toLowerCase();
+      document.getElementById("sim-norm").textContent = payload;
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(payload));
+      const hex = Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+      const id = `TES26-${hex.slice(0, 4)}-${hex.slice(4, 8)}`;
+      document.getElementById("sim-ticket").textContent = id;
+      return id;
+    }
+
+    const simEmail = document.getElementById("sim-email");
+    simEmail.addEventListener("input", () => computeId(simEmail.value));
+    document.querySelectorAll(".preset-email").forEach((b) => {
+      b.addEventListener("click", () => {
+        simEmail.value = b.dataset.email;
+        computeId(simEmail.value);
+      });
+    });
+
+    function verifyDesk(rawId) {
+      const id = rawId.trim().toUpperCase();
+      const rec = TICKETS[id];
+      const out = document.getElementById("desk-result");
+      if (rec) {
+        out.innerHTML = `<div class="ok">VALID ENTRY PASS · ${rec.ticket_id}</div>
+          <div class="meta-grid">
+            <div><span>Attendee</span><strong>${rec.name}</strong></div>
+            <div><span>Event</span><strong>${rec.event}</strong></div>
+            <div><span>Year</span><strong>Year ${rec.year}</strong></div>
+            <div><span>Branch</span><strong>${rec.branch}</strong></div>
+          </div>`;
+      } else {
+        out.innerHTML = `<div class="bad">INVALID TICKET ID · ${id || "(EMPTY)"}</div>
+          <div style="color:var(--muted);margin-top:4px;">Not found in the 25 issued passes.</div>`;
+      }
+    }
+
+    document.getElementById("send-to-desk").addEventListener("click", async () => {
+      const id = await computeId(simEmail.value);
+      document.getElementById("desk-id").value = id;
+      verifyDesk(id);
+    });
+    document.getElementById("desk-check").addEventListener("click", () => verifyDesk(document.getElementById("desk-id").value));
+    document.querySelectorAll(".preset-id").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.getElementById("desk-id").value = b.dataset.id;
+        verifyDesk(b.dataset.id);
+      });
+    });
+
+    computeId(simEmail.value);
+    verifyDesk("TES26-04AD-1241");
+  </script>
+</body>
+</html>
